@@ -5,6 +5,8 @@ and show what that is worth against a simple current-practice policy.
 
 > **Result:** on a year of held-out Walmart data, forecasting each item and sizing safety stock from its forecast error gives the same 97.4% availability with **27% less inventory** than a 17-days-of-supply rule. Alternatively, it lifts availability to 99.1% and cuts total cost by a third.
 
+> **v2 in progress:** this repo is becoming the portfolio's forecasting engine: data cleaning, exponential smoothing from scratch, an upgraded ML model, forecast value added and quantile forecasts for the inventory library. See the [v2 plan](docs/forecasting-engine.md). v1 results below are unchanged.
+
 ## 1. Business problem
 
 A grocery store replenishes about 800 food items from its distribution centre once a week. Today each item's order brings stock up to "average sales until the next delivery arrives, plus one extra week as a buffer", the same rule for every item. Fast, steady sellers end up overstocked, while slow and lumpy items still run out, because one week of *average* sales says nothing about how *uncertain* an item's demand is.

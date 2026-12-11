@@ -1,0 +1,7 @@
+step,model,wape,wape_value,bias_pct,fva_vs_previous_pts,fva_vs_naive_pts
+Seasonal naive (benchmark),SeasonalNaive,0.2863,0.2929,-0.0310,,0.0000
+28-day moving average (current rule),MA28,0.2527,0.2562,-0.0177,3.3603,3.3603
+"Seasonal ES, raw sales",SeasonalES,0.2558,0.2609,-0.0346,-0.3101,3.0502
+"Seasonal ES, cleaned history",SeasonalES_clean,0.2296,0.2322,-0.0016,2.6219,5.6721
+LightGBM v1,LightGBM,0.2267,0.2323,-0.0699,0.2891,5.9613
+LightGBM v2,LightGBMv2,0.2247,0.2298,-0.0683,0.2043,6.1656

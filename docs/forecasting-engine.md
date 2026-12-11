@@ -67,6 +67,8 @@ One global LightGBM model (v1), plus these additions:
 - **Seasonality cluster:** k-means ($k$ chosen by elbow plot) on each item's normalised weekday × month profile, DSSCF 23.1.
 - Feature importance (gain), reported per feature group, DSSCF ch. 16.
 
+**Done in M3:** see [ml-upgrades.md](ml-upgrades.md). No upgrade beats v1 beyond seed noise (28.9% vs 28.7–29.0% 10-day WAPE), but early stopping halves the model and lowers bias. FOODS_3 has no sub-categories, so the demand class and the seasonality cluster are the categoricals.
+
 ### 2.5 Evaluation, DSSCF ch. 2 and 27, DFBP ch. 6 and 8–10
 
 - **Per model:** bias, MAE, RMSE, WAPE (MAE %), MASE, at daily level **and on risk-horizon sums** $D^H_{io} = \sum_{k=1}^{H} d_{i,o+k}$. Inventory feels the risk-horizon error, so that is the headline number.

@@ -61,17 +61,19 @@ def _read_calendar(raw_dir: Path) -> pd.DataFrame:
     if "d" not in cal.columns:  # some mirrors drop the d_ column; rows are in day order
         cal["d"] = [f"d_{k}" for k in range(1, len(cal) + 1)]
     snap_col = f"snap_{STORE.split('_')[0]}"
-    return cal.rename(columns={"event_name_1": "event", snap_col: "snap"})[
-        ["d", "date", "wm_yr_wk", "weekday", "event", "snap"]
-    ]
+    if "event_type_1" not in cal.columns:
+        cal["event_type_1"] = np.nan
+    return cal.rename(
+        columns={"event_name_1": "event", "event_type_1": "event_type", snap_col: "snap"}
+    )[["d", "date", "wm_yr_wk", "weekday", "event", "event_type", "snap"]]
 
 
 def load_calendar(raw_dir: Path = RAW_DIR) -> pd.DataFrame:
-    """Daily calendar indexed by date with ``snap`` and ``event``.
+    """Daily calendar indexed by date with ``snap``, ``event`` and ``event_type``.
 
     It runs past the last sales day, so forecasts made near the end know upcoming events.
     """
-    return _read_calendar(raw_dir).set_index("date")[["snap", "event"]]
+    return _read_calendar(raw_dir).set_index("date")[["snap", "event", "event_type"]]
 
 
 def _read_sales(raw_dir: Path, store: str, dept: str) -> pd.DataFrame:

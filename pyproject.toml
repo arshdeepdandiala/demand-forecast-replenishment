@@ -14,6 +14,9 @@ dependencies = [
     "numpy>=1.26",
     "pandas>=2.1",
     "matplotlib>=3.8",
+    "statsforecast>=2.0",
+    "lightgbm>=4.3",
+    "scipy>=1.11",
 ]
 
 [project.optional-dependencies]
@@ -36,3 +39,4 @@ select = ["E", "F", "I", "B", "UP", "N", "SIM"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-q"
+filterwarnings = ["ignore::DeprecationWarning"]

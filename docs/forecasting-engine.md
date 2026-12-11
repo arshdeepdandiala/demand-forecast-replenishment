@@ -3,9 +3,9 @@
 **Status:** plan for review. No code changes yet.
 
 This repo becomes **core repo 1** of the portfolio: the demand forecasting engine whose
-**risk-horizon quantile forecasts** feed the `invopt` inventory library (core repo 2) and, through
+**risk-horizon quantile forecasts** feed the `inventory-optimization` library (core repo 2) and, through
 it, risk-aware sourcing and the planning app. The v1 replenishment study stays as the worked
-example of a consumer of the forecasts until `invopt` exists, then moves there.
+example of a consumer of the forecasts until `inventory-optimization` exists, then moves there.
 
 Book references:
 **DSSCF** = Vandeput, *Data Science for Supply Chain Forecasting* (2nd ed.).
@@ -77,7 +77,7 @@ One global LightGBM model (v1), plus these additions:
 
 **Done in M4:** see [evaluation.md](evaluation.md). LightGBM adds 5.8 points over seasonal naive. Against sales, ES on cleaned history looks worst (+25% bias). On stock-out-free windows it is unbiased, while raw-sales LightGBM is 7% low.
 
-### 2.6 Quantile forecasts: the contract with `invopt`
+### 2.6 Quantile forecasts: the contract with `inventory-optimization`
 
 For each item and origin, quantiles of risk-horizon demand $q_\tau = \hat F^{-1}_{D^H_{io}}(\tau)$, with $\tau \in \{0.50, 0.80, 0.90, 0.95, 0.98, 0.99\}$. Two methods are compared:
 
@@ -94,9 +94,9 @@ They are judged by **pinball loss** and **coverage** (does $q_{0.95}$ cover 95% 
 | `q50` … `q99` | quantiles of $D^H$ |
 | `method`, `demand_class` | provenance |
 
-`invopt` reads only this file, so the two repos stay independent.
+The inventory library reads only this file, so the two repos stay independent.
 
-**Done in M5:** see [quantiles.md](quantiles.md). Cleaned ES + error quantiles won on pinball loss and fills the file. It is the robust replenishment choice: +3% cost if recorded sales are the truth, and −13% to −56% vs v1 once stock-outs count as demand. CA_2–4 move to `invopt` M1.
+**Done in M5:** see [quantiles.md](quantiles.md). Cleaned ES + error quantiles won on pinball loss and fills the file. It is the robust replenishment choice: +3% cost if recorded sales are the truth, and −13% to −56% vs v1 once stock-outs count as demand. `contract.py` writes the file for CA_1–4 and the CA total.
 
 ## 3. Baselines
 
@@ -117,6 +117,6 @@ Out of scope, on purpose: neural networks (DSSCF ch. 25), judgmental forecasting
 
 ## 6. Decisions for review
 
-1. **Slice:** v1 uses store CA_1 (823 items). The capstone and the multi-echelon module use CA_1 to CA_4. Proposal: make the store a parameter, keep CA_1 as the headline, and run CA_1 to CA_4 once for `invopt`.
+1. **Slice:** v1 uses store CA_1 (823 items). The capstone and the multi-echelon module use CA_1 to CA_4. Proposal: make the store a parameter, keep CA_1 as the headline, and run CA_1 to CA_4 once for `inventory-optimization`.
 2. **Promotion proxy:** M5 has no promotion field. Is "price at least 5% below the trailing median" acceptable?
 3. **Repo name:** keep `demand-forecast-replenishment` to preserve links and the v1.0.0 release; the README calls it the forecasting engine.

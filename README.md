@@ -7,7 +7,7 @@ and show what that is worth against a simple current-practice policy.
 >
 > **Result (v1):** forecasting each item and sizing safety stock from its forecast error gives the same 97.4% availability with **27% less inventory** than a 17-days-of-supply rule.
 
-**v2 is the portfolio's forecasting engine.** It adds stock-out censoring, exponential smoothing written from scratch, an ML ablation, forecast value added and quantile forecasts. It writes [`forecasts/quantiles.csv`](forecasts/quantiles.csv), the file the inventory library `invopt` reads. Plan: [docs/forecasting-engine.md](docs/forecasting-engine.md). v2 results are in [section 4.2](#42-v2-the-forecasting-engine). The v1 sections are unchanged.
+**v2 is the portfolio's forecasting engine.** It adds stock-out censoring, exponential smoothing written from scratch, an ML ablation, forecast value added and quantile forecasts. It writes [`forecasts/quantiles.csv.gz`](forecasts/quantiles.csv.gz), the file the [inventory-optimization](https://github.com/arshdeepdandiala/inventory-optimization) library reads. It covers stores CA_1 to CA_4 and their total. Plan: [docs/forecasting-engine.md](docs/forecasting-engine.md). v2 results are in [section 4.2](#42-v2-the-forecasting-engine). The v1 sections are unchanged.
 
 ## 1. Business problem
 
@@ -232,9 +232,9 @@ Above about 97%, the formula is optimistic by up to a point. That is why every n
 - **Lost sales are only partly observed.** M5 records sales, not demand. v2 flags suspected stock-outs statistically, but without inventory data it cannot tell an empty shelf from a delisted item, so results are given under three views of demand.
 - **One store, one department, no pack sizes or shelf limits.** Case-pack rounding and shelf capacity would add integer constraints, which turns this into a MILP.
 - **Normal approximation.** v1 assumes normal errors. v2 replaces this with empirical, class-shrunk error quantiles and LightGBM quantile regression.
-- **v2 gaps.** LightGBM is not yet retrained on cleaned targets. Quantiles are produced for CA_1 only (CA_2–4 for `invopt` come next). Neural networks, hierarchical reconciliation and judgmental forecasting are out of scope on purpose.
+- **v2 gaps.** LightGBM is not yet retrained on cleaned targets. Neural networks, hierarchical reconciliation and judgmental forecasting are out of scope on purpose.
 - **The optimisation's gain over one blanket level is modest here ($2.1K).** Most of the value comes from using forecast error at all. That is a useful finding in itself.
-- **Next:** `invopt`, the inventory library that reads `forecasts/quantiles.csv` and sizes stock across the store and the DC.
+- **Next:** [inventory-optimization](https://github.com/arshdeepdandiala/inventory-optimization), the inventory library that reads `forecasts/quantiles.csv.gz` and sizes stock across the stores and the DC.
 
 ## 7. How to run
 
@@ -249,7 +249,9 @@ python -m demand_replenishment.analysis    # v1 tables in results/, charts in do
 # v2 stages, in order (each re-uses the cached forecasts above)
 python -m demand_replenishment.cleaning && python -m demand_replenishment.smoothing
 python -m demand_replenishment.ml && python -m demand_replenishment.evaluation
-python -m demand_replenishment.quantiles   # writes forecasts/quantiles.csv (~10 min)
+python -m demand_replenishment.quantiles   # quantile methods + replenishment rerun (~10 min)
+# the contract for all stores: data --store CA_2 (CA_3, CA_4, CA) --out data/processed/stores/<store>/demand.csv.gz first
+python -m demand_replenishment.contract    # writes forecasts/quantiles.csv.gz (~3 min a store)
 ```
 
 `pytest` runs the tests on small hand-made data, with no download needed.

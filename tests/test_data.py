@@ -81,3 +81,19 @@ def test_item_economics(raw_dir) -> None:
 )
 def test_classify_demand(series, label) -> None:
     assert classify_demand(np.array(series))[2] == label
+
+
+def test_state_code_sums_its_stores(raw_dir) -> None:
+    sales = pd.read_csv(raw_dir / "sales_train_evaluation.csv")
+    other = sales.assign(store_id="CA_2")
+    other.loc[:, [f"d_{k}" for k in range(1, 15)]] *= 10
+    tx = sales.assign(store_id="TX_1")  # another state: must be left out
+    pd.concat([sales, other, tx]).to_csv(raw_dir / "sales_train_evaluation.csv", index=False)
+    prices = pd.read_csv(raw_dir / "sell_prices.csv")
+    pd.concat([prices, prices.assign(store_id="CA_2", sell_price=prices["sell_price"] + 1)]).to_csv(
+        raw_dir / "sell_prices.csv", index=False
+    )
+    one = load_slice(raw_dir, "CA_1").set_index(["item_id", "date"])
+    total = load_slice(raw_dir, "CA").set_index(["item_id", "date"])
+    assert (total["demand"] == 11 * one["demand"]).all()
+    assert (total["sell_price"] == one["sell_price"] + 0.5).all()  # mean across stores

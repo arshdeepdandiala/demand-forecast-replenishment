@@ -56,11 +56,23 @@ def download_m5(raw_dir: Path = RAW_DIR, url: str = M5_URL) -> Path:
     return raw_dir
 
 
-def _read_calendar(raw_dir: Path) -> pd.DataFrame:
+def state_of(store: str) -> str:
+    """ "CA_1" -> "CA"; a state code on its own ("CA") means the total of its stores."""
+    return store.split("_")[0]
+
+
+def _store_mask(chunk: pd.DataFrame, store: str) -> pd.Series:
+    """Rows for one store, or for every store in a state when ``store`` is a state code."""
+    if "_" in store:
+        return chunk["store_id"] == store
+    return chunk["store_id"].str.startswith(store + "_")
+
+
+def _read_calendar(raw_dir: Path, store: str = STORE) -> pd.DataFrame:
     cal = pd.read_csv(raw_dir / "calendar.csv", parse_dates=["date"])
     if "d" not in cal.columns:  # some mirrors drop the d_ column; rows are in day order
         cal["d"] = [f"d_{k}" for k in range(1, len(cal) + 1)]
-    snap_col = f"snap_{STORE.split('_')[0]}"
+    snap_col = f"snap_{state_of(store)}"
     if "event_type_1" not in cal.columns:
         cal["event_type_1"] = np.nan
     return cal.rename(
@@ -68,34 +80,40 @@ def _read_calendar(raw_dir: Path) -> pd.DataFrame:
     )[["d", "date", "wm_yr_wk", "weekday", "event", "event_type", "snap"]]
 
 
-def load_calendar(raw_dir: Path = RAW_DIR) -> pd.DataFrame:
+def load_calendar(raw_dir: Path = RAW_DIR, store: str = STORE) -> pd.DataFrame:
     """Daily calendar indexed by date with ``snap``, ``event`` and ``event_type``.
 
     It runs past the last sales day, so forecasts made near the end know upcoming events.
     """
-    return _read_calendar(raw_dir).set_index("date")[["snap", "event", "event_type"]]
+    return _read_calendar(raw_dir, store).set_index("date")[["snap", "event", "event_type"]]
 
 
 def _read_sales(raw_dir: Path, store: str, dept: str) -> pd.DataFrame:
     chunks = []
     for chunk in pd.read_csv(raw_dir / "sales_train_evaluation.csv", chunksize=2000):
-        chunks.append(chunk[(chunk["store_id"] == store) & (chunk["dept_id"] == dept)])
+        chunks.append(chunk[_store_mask(chunk, store) & (chunk["dept_id"] == dept)])
     sales = pd.concat(chunks, ignore_index=True)
     day_cols = [c for c in sales.columns if c.startswith("d_")]
+    sales = sales.groupby("item_id", as_index=False)[day_cols].sum()  # a state = its stores
     return sales.melt(id_vars="item_id", value_vars=day_cols, var_name="d", value_name="demand")
 
 
 def _read_prices(raw_dir: Path, store: str, dept: str) -> pd.DataFrame:
     chunks = []
     for chunk in pd.read_csv(raw_dir / "sell_prices.csv", chunksize=500_000):
-        keep = (chunk["store_id"] == store) & chunk["item_id"].str.startswith(dept + "_")
+        keep = _store_mask(chunk, store) & chunk["item_id"].str.startswith(dept + "_")
         chunks.append(chunk.loc[keep, ["item_id", "wm_yr_wk", "sell_price"]])
-    return pd.concat(chunks, ignore_index=True)
+    prices = pd.concat(chunks, ignore_index=True)
+    return prices.groupby(["item_id", "wm_yr_wk"], as_index=False)["sell_price"].mean()
 
 
 def load_slice(raw_dir: Path = RAW_DIR, store: str = STORE, dept: str = DEPT) -> pd.DataFrame:
-    """Return the long daily demand table for one store and department."""
-    cal = _read_calendar(raw_dir)
+    """Return the long daily demand table for one store and department.
+
+    ``store`` is an M5 store id ("CA_2"), or a state code ("CA") for the sum of its stores,
+    which stands in for the regional DC's demand. Prices are then averaged across stores.
+    """
+    cal = _read_calendar(raw_dir, store)
     sales = _read_sales(raw_dir, store, dept).merge(cal, on="d", how="left")
     prices = _read_prices(raw_dir, store, dept)
     df = sales.merge(prices, on=["item_id", "wm_yr_wk"], how="left")
@@ -171,12 +189,13 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Download M5 and build the demand table.")
     parser.add_argument("--raw-dir", type=Path, default=RAW_DIR)
     parser.add_argument("--out", type=Path, default=PROCESSED_PATH)
+    parser.add_argument("--store", default=STORE, help='M5 store ("CA_2") or state total ("CA")')
     args = parser.parse_args()
     download_m5(args.raw_dir)
-    df = load_slice(args.raw_dir)
+    df = load_slice(args.raw_dir, args.store)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     df.to_csv(args.out, index=False)
-    load_calendar(args.raw_dir).to_csv(args.out.parent / CALENDAR_PATH.name)
+    load_calendar(args.raw_dir, args.store).to_csv(args.out.parent / CALENDAR_PATH.name)
     train, _ = split_holdout(df)
     classes = item_classes(train)
     start, end = df["date"].min(), df["date"].max()

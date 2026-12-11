@@ -102,3 +102,56 @@ def plot_accuracy(accuracy: pd.DataFrame, path: Path) -> None:
     fig.tight_layout()
     fig.savefig(path)
     plt.close(fig)
+
+
+def plot_cleaning_example(matrix: pd.DataFrame, cleaned, path: Path, days: int = 182) -> None:
+    """One item's recent sales with censored stock-out runs shaded and capped outliers marked."""
+    import numpy as np
+
+    recent = matrix.columns[-days:]
+    cen = cleaned.censored[recent]
+    cap = cleaned.capped[recent]
+    runs = cen.astype(int).diff(axis=1).clip(lower=0).sum(axis=1)  # runs started in window
+    score = runs.where(cap.sum(axis=1) > 0, 0) * (matrix[recent].mean(axis=1) > 2)
+    item = score.idxmax()
+    sales = matrix.loc[item, recent]
+    fig, ax = plt.subplots(figsize=(8, 3.6), dpi=200)
+    flagged = cen.loc[item].to_numpy()
+    starts = np.flatnonzero(np.diff(np.r_[0, flagged.astype(int)]) == 1)
+    ends = np.flatnonzero(np.diff(np.r_[flagged.astype(int), 0]) == -1)
+    for k, (s, e) in enumerate(zip(starts, ends, strict=True)):
+        ax.axvspan(
+            recent[s] - pd.Timedelta(hours=12),
+            recent[e] + pd.Timedelta(hours=12),
+            color="#f4b9a0",
+            alpha=0.6,
+            linewidth=0,
+            label="Suspected stock-out (censored)" if k == 0 else None,
+        )
+    ax.plot(recent, sales, color=GREY, linewidth=1.2, label="Sales")
+    capped = cap.loc[item].to_numpy()
+    ax.scatter(
+        recent[capped],
+        sales[capped],
+        color=ORANGE,
+        s=28,
+        zorder=3,
+        label="Outlier, capped for training",
+    )
+    ax.scatter(
+        recent[capped],
+        cleaned.demand.loc[item, recent][capped],
+        color=BLUE,
+        s=28,
+        marker="_",
+        linewidths=2,
+        zorder=3,
+        label="Value used for training",
+    )
+    ax.set_title(f"{item}: sales are not demand", loc="left", fontsize=11, color=INK)
+    ax.set_ylabel("Units per day", color=QUIET)
+    ax.legend(frameon=False, fontsize=8, loc="upper left", ncols=2)
+    _style(ax)
+    fig.tight_layout()
+    fig.savefig(path)
+    plt.close(fig)

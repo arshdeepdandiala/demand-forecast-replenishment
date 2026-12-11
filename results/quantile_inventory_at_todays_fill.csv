@@ -1,0 +1,11 @@
+demand_view,policy,avg_inventory_value,fill_rate
+Demand = recorded sales (v1),Cleaned ES + error quantiles,38293.6701,
+Demand = recorded sales (v1),LightGBM quantile regression,37772.8367,
+Demand = recorded sales (v1),LightGBM v2 + error quantiles,37196.0340,
+Demand = recorded sales (v1),v1: LightGBM + normal safety stock,35523.7375,
+Demand = recorded sales (v1),Today's rule,45996.3980,0.9737
+Demand = sales + imputed stock-out days,Cleaned ES + error quantiles,15532.9251,
+Demand = sales + imputed stock-out days,LightGBM quantile regression,20150.6093,
+Demand = sales + imputed stock-out days,LightGBM v2 + error quantiles,17536.5712,
+Demand = sales + imputed stock-out days,v1: LightGBM + normal safety stock,17785.3803,
+Demand = sales + imputed stock-out days,Today's rule,34658.4391,0.8399

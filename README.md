@@ -3,9 +3,11 @@
 Forecast daily demand for retail items, turn the forecasts into safety stock and a reorder plan,
 and show what that is worth against a simple current-practice policy.
 
-> **Result:** on a year of held-out Walmart data, forecasting each item and sizing safety stock from its forecast error gives the same 97.4% availability with **27% less inventory** than a 17-days-of-supply rule. Alternatively, it lifts availability to 99.1% and cuts total cost by a third.
+> **Result (v2):** the forecasting engine cleans stock-outs out of the sales history before forecasting. On a year of held-out Walmart data, that is the only policy that stays cheap however much of the hidden demand is real. With short stock-outs counted as demand, it **halves total cost vs today's rule ($31.4K → $16.2K) and lifts the fill rate from 96.1% to 99.3%**. If recorded sales are the whole truth, it costs 3% more than the best v1 policy.
+>
+> **Result (v1):** forecasting each item and sizing safety stock from its forecast error gives the same 97.4% availability with **27% less inventory** than a 17-days-of-supply rule.
 
-> **v2 in progress:** this repo is becoming the portfolio's forecasting engine: data cleaning, exponential smoothing from scratch, an upgraded ML model, forecast value added and quantile forecasts for the inventory library. See the [v2 plan](docs/forecasting-engine.md). Done so far: [data cleaning](docs/data-cleaning.md), [exponential smoothing from scratch](docs/exponential-smoothing.md), [LightGBM upgrades](docs/ml-upgrades.md), [evaluation and forecast value added](docs/evaluation.md), [quantile forecasts and the replenishment rerun](docs/quantiles.md). v1 results below are unchanged.
+**v2 is the portfolio's forecasting engine.** It adds stock-out censoring, exponential smoothing written from scratch, an ML ablation, forecast value added and quantile forecasts. It writes [`forecasts/quantiles.csv`](forecasts/quantiles.csv), the file the inventory library `invopt` reads. Plan: [docs/forecasting-engine.md](docs/forecasting-engine.md). v2 results are in [section 4.2](#42-v2-the-forecasting-engine). The v1 sections are unchanged.
 
 ## 1. Business problem
 
@@ -124,6 +126,12 @@ Weeks-of-supply rule: $S_{it} = (R + L)\,\bar{D}^{28}_{it} + 7\,\bar{D}^{28}_{it
 - **Why not the newsvendor critical ratio per item?** With margin a fixed share of price, $g_i/(g_i + h_i R)$ comes out at about 98.9% for every item, because price cancels. Without real item margins it cannot tell items apart. The fill-rate-constrained allocation can, because it trades off unit cost against units short.
 - **Assumed costs.** M5 has prices but no costs, so unit cost, holding rate and lead time are stated assumptions, and the sensitivity analysis varies them.
 
+### v2 additions (details in the linked docs)
+
+- **Unconstrained demand** ([data-cleaning.md](docs/data-cleaning.md), DFBP ch. 3). A zero run is a suspected stock-out when a negative binomial fitted to the item's last 56 clean days gives it a probability below 1%. Those days are set to missing, not zero.
+- **Risk-horizon quantiles** ([quantiles.md](docs/quantiles.md)). The order-up-to level is a quantile of 10-day demand, $S_{io} = q_\tau(D^H_{io})$ with $D^H_{io} = \sum_{k=1}^{R+L} d_{i,o+k}$. The quantile comes from the forecast plus empirical errors, shrunk towards the item's demand class, instead of $\hat{D} + z\sigma$ under a normal assumption (IOMS ch. 9).
+- **Pinball loss** $\rho_\tau(y, q) = \max\{\tau (y - q), (\tau - 1)(y - q)\}$ scores the quantiles. Coverage checks them.
+
 ### Scope guard
 
 Out of scope: multi-store or DC-level (multi-echelon) planning, which is repo 3; pack sizes and MOQs; shelf-capacity limits; and promotion planning.
@@ -145,6 +153,8 @@ Out of scope: multi-store or DC-level (multi-echelon) planning, which is repo 3;
 LightGBM is best in every demand class. Over the 10-day window that drives safety stock, its error is 17% lower than the moving average the current rule uses (31.1% vs 37.3%). Daily WAPE looks high because most items sell zero or one unit on a given day. The 10-day number is the one that matters for replenishment. TSB over-forecasts (+8.8% bias), which is the known cost of smoothing demand probability for slow items. The full table by class is in `results/forecast_accuracy.csv`.
 
 ## 4. Results
+
+### 4.1 v1: forecast error sizes safety stock
 
 All policies are simulated day by day on the same hold-out year (2015-05-25 to 2016-05-22, 823 items) with the same Monday reviews, 3-day lead time, lost sales and costs. The first 28 days are warm-up and are not scored.
 
@@ -178,6 +188,32 @@ There are two ways to use the gain. Finance can take the same service with a qua
 
 ![Forecast accuracy](docs/figures/forecast_accuracy.png)
 
+### 4.2 v2: the forecasting engine
+
+Each step was measured on the same hold-out year (819 items, 52 weekly origins). A step that did not help is reported as such.
+
+| Step | What it found | Doc |
+| --- | --- | --- |
+| Stock-out censoring | 21% of training item-days are suspected stock-outs, 63% of them in runs of 4+ weeks | [data-cleaning.md](docs/data-cleaning.md) |
+| Exponential smoothing from scratch | Seasonal ES is within 0.9 points of AutoETS at 32.2% 10-day WAPE, in 50 s vs 25 min. Per-item model picking over-fits | [exponential-smoothing.md](docs/exponential-smoothing.md) |
+| LightGBM upgrades | Early stopping, promo and event drivers, and k-means clusters do not beat v1 beyond seed noise. Early stopping halves the trees and cuts bias | [ml-upgrades.md](docs/ml-upgrades.md) |
+| Forecast value added | Against sales, LightGBM adds 5.8 points over seasonal naive. On stock-out-free windows, raw-sales LightGBM is 7% low, and ES on cleaned history is unbiased | [evaluation.md](docs/evaluation.md) |
+| Quantiles + replenishment | Cleaned ES + error quantiles is best calibrated and the most robust policy | [quantiles.md](docs/quantiles.md) |
+
+![Forecast value added](docs/figures/fva.png)
+
+**Business impact.** M5 records sales, not demand, so the true cost of a policy depends on how much demand was lost on the suspected stock-out days. The replenishment simulation was rerun under three views:
+
+| Lowest total cost (holding + lost margin) | Recorded sales | Short stock-outs (≤ 28 days) are demand | All suspected stock-outs are demand |
+| --- | ---: | ---: | ---: |
+| Today's rule | $23.9K at 97.4% fill | $31.4K at 96.1% | $122.4K at 84.0% |
+| v1: LightGBM + normal safety stock | **$16.0K** at 98.9% | $18.6K at 98.4% | $34.7K at 95.6% |
+| **v2: cleaned ES + error quantiles** | $16.4K at 99.3% | **$16.2K at 99.3%** | **$15.1K at 99.4%** |
+
+The v2 policy is the **robust choice**. In the worst case, when recorded sales are the truth, it costs 3% more than v1. Once short stock-outs count as demand, it is 13% cheaper than v1 and 48% cheaper than today's rule, at a 99.3% fill rate. If all suspected stock-outs are real, the raw-sales policies cannot reach 97% fill at any service level. In that view the v2 policy needs 34% less inventory for 95%.
+
+![Quantiles and the replenishment rerun](docs/figures/quantiles.png)
+
 ## 5. Sensitivity and scenario analysis
 
 **Cost assumptions.** Unit cost (60/70/80% of price) and holding rate (15/25/35% a year) were varied. Under all nine combinations, the cheapest LightGBM policy beats today's rule on total cost by **20% to 35%** (`results/cost_sensitivity.csv`). The saving shrinks when margins are thin and holding is expensive, as it should. In every case the cheapest setting is the highest service target tested, so the conclusion "today's buffer is too thin for slow, erratic items and too fat for steady ones" holds across the range.
@@ -193,11 +229,12 @@ Above about 97%, the formula is optimistic by up to a point. That is why every n
 ## 6. Limitations and next steps
 
 - **Costs are assumed.** M5 has prices but no costs or lead times. With real margins, per-item lost-sale costs would let the newsvendor ratio set service levels directly.
-- **Lost sales are only partly observed.** M5 records sales, not demand, so the "actuals" already contain Walmart's own stockouts, and true demand is slightly higher.
+- **Lost sales are only partly observed.** M5 records sales, not demand. v2 flags suspected stock-outs statistically, but without inventory data it cannot tell an empty shelf from a delisted item, so results are given under three views of demand.
 - **One store, one department, no pack sizes or shelf limits.** Case-pack rounding and shelf capacity would add integer constraints, which turns this into a MILP.
-- **Normal approximation.** σ is from 26 windows per item. For very slow items an empirical or negative-binomial error distribution would size buffers better.
+- **Normal approximation.** v1 assumes normal errors. v2 replaces this with empirical, class-shrunk error quantiles and LightGBM quantile regression.
+- **v2 gaps.** LightGBM is not yet retrained on cleaned targets. Quantiles are produced for CA_1 only (CA_2–4 for `invopt` come next). Neural networks, hierarchical reconciliation and judgmental forecasting are out of scope on purpose.
 - **The optimisation's gain over one blanket level is modest here ($2.1K).** Most of the value comes from using forecast error at all. That is a useful finding in itself.
-- **Next:** a multi-echelon version (store and DC together) is repo 3 of this portfolio.
+- **Next:** `invopt`, the inventory library that reads `forecasts/quantiles.csv` and sizes stock across the store and the DC.
 
 ## 7. How to run
 
@@ -208,7 +245,11 @@ python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\act
 pip install -e ".[dev]"
 python -m demand_replenishment.data        # download M5 (~50 MB) and build the slice
 python -m demand_replenishment.pipeline    # all forecasts, ~30 min (AutoETS is the slow part)
-python -m demand_replenishment.analysis    # tables in results/, charts in docs/figures/ (~1 min)
+python -m demand_replenishment.analysis    # v1 tables in results/, charts in docs/figures/ (~1 min)
+# v2 stages, in order (each re-uses the cached forecasts above)
+python -m demand_replenishment.cleaning && python -m demand_replenishment.smoothing
+python -m demand_replenishment.ml && python -m demand_replenishment.evaluation
+python -m demand_replenishment.quantiles   # writes forecasts/quantiles.csv (~10 min)
 ```
 
 `pytest` runs the tests on small hand-made data, with no download needed.

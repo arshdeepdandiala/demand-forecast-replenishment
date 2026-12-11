@@ -5,7 +5,7 @@ and show what that is worth against a simple current-practice policy.
 
 > **Result:** on a year of held-out Walmart data, forecasting each item and sizing safety stock from its forecast error gives the same 97.4% availability with **27% less inventory** than a 17-days-of-supply rule. Alternatively, it lifts availability to 99.1% and cuts total cost by a third.
 
-> **v2 in progress:** this repo is becoming the portfolio's forecasting engine: data cleaning, exponential smoothing from scratch, an upgraded ML model, forecast value added and quantile forecasts for the inventory library. See the [v2 plan](docs/forecasting-engine.md). Done so far: [exponential smoothing from scratch](docs/exponential-smoothing.md). v1 results below are unchanged.
+> **v2 in progress:** this repo is becoming the portfolio's forecasting engine: data cleaning, exponential smoothing from scratch, an upgraded ML model, forecast value added and quantile forecasts for the inventory library. See the [v2 plan](docs/forecasting-engine.md). Done so far: [data cleaning](docs/data-cleaning.md), [exponential smoothing from scratch](docs/exponential-smoothing.md), [LightGBM upgrades](docs/ml-upgrades.md). v1 results below are unchanged.
 
 ## 1. Business problem
 

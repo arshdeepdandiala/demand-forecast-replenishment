@@ -1,7 +1,7 @@
 # Quantile forecasts and the replenishment rerun (v2, milestone M5)
 
 `src/demand_replenishment/quantiles.py` forecasts the **distribution** of 10-day risk-horizon demand
-$D^H_{io}$ (review 7 + lead time 3), writes the `forecasts/quantiles.csv` contract that the `invopt` library
+$D^H_{io}$ (review 7 + lead time 3), writes the `forecasts/quantiles.csv.gz` contract that the `inventory-optimization` library
 reads, and reruns the v1 replenishment simulation with order-up-to levels $S_{io} = q_\tau$. References:
 DFBP ch. 3 and 6, IOMS ch. 4 and 9, DSSCF ch. 2.
 
@@ -73,16 +73,27 @@ What this says:
 4. **Against today's rule,** in the central view, cleaned ES cuts the total cost by about half ($31.4K → $16.2K)
    and raises the fill rate from 96.1% to 99.3%.
 
-## The contract: `forecasts/quantiles.csv`
+## The contract: `forecasts/quantiles.csv.gz`
 
-The method with the lowest pinball loss on stock-out-free windows was **cleaned ES + error quantiles**. Its
-quantiles fill the file: CA_1 FOODS_3, 52 hold-out origins, 41,878 rows. The columns follow the v2 plan: `item_id`,
-`store_id`, `origin`, `horizon_days`, `mean`, `std`, `q50` … `q99`, `method`, `demand_class`. `std` is the
-normal-equivalent spread $(q_{90} - q_{50})/1.2816$, for a consumer that wants a sigma.
+The method with the lowest pinball loss on stock-out-free windows on CA_1 was **cleaned ES + error quantiles**.
+`python -m demand_replenishment.contract` applies it to five series with the same 52 hold-out origins:
+- CA_1 to CA_4 (FOODS_3);
+- **CA**, the sum of the four stores, which stands in for the regional DC.
 
-**Not done yet:** the plan says CA_1–4 for `invopt`. The code takes the store as a parameter through the data
-step. Generating CA_2–4 means rerunning the v1 pipeline per store (about 30 minutes each, mostly AutoETS), so it
-moves to `invopt`'s first milestone.
+That gives about 41,900 rows per series, 209,492 in all. This method needs only each series' demand table, not the
+slow v1 pipeline, so a series takes about 3 minutes. Rerun on CA_1, it reproduces the M5 quantiles exactly.
+
+The columns follow the v2 plan:
+- `item_id`, `store_id`, `origin`, `horizon_days`;
+- `mean`, `std`, `q50` … `q99`;
+- `method`, `demand_class`.
+
+`std` is the normal-equivalent spread $(q_{90} - q_{50})/1.2816$, for a consumer that wants a sigma.
+
+**A caveat the inventory library has to handle.** The CA total's mean forecast (95.7 units per 10 days per item)
+is about 11% below the sum of the four stores' (107.0). Stock-outs are censored store by store, so each store's
+forecast includes demand lost on its own empty shelves. The total rarely has a full zero run, so little of it
+gets censored. The DC's view of demand is "what the stores ordered", which is closer to the total.
 
 Reproduce with `python -m demand_replenishment.quantiles` (about 10 minutes, after the other stages).
 

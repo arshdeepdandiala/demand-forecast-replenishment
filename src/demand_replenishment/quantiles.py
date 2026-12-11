@@ -1,4 +1,4 @@
-"""Quantile forecasts of risk-horizon demand, the ``quantiles.csv`` contract, and a rerun.
+"""Quantile forecasts of risk-horizon demand, the contract columns, and a rerun.
 
 For each item i and weekly origin o, the target is the 10-day demand
 D^H_io = d_{i,o+1} + ... + d_{i,o+10} (review period 7 + lead time 3, DFBP ch. 6), and the
@@ -124,11 +124,13 @@ def empirical_quantiles(
     windows: pd.DataFrame, item_q: pd.DataFrame, class_q: pd.DataFrame, classes: pd.Series
 ) -> pd.DataFrame:
     """q_tau = max(0, F + r_tau * scale). Items without backtest windows use their class
-    quantile and their own forecast as the scale."""
+    quantile (or the pooled one, if their class has no clean windows either) and their own
+    forecast as the scale."""
     taus = [t for t in class_q.columns]
     out = windows[["item_id", "origin", "forecast"]].copy()
     rel = item_q.reindex(out["item_id"])[taus].to_numpy()
-    cls = classes.reindex(out["item_id"]).fillna("all").to_numpy()
+    cls = classes.reindex(out["item_id"]).fillna("all")
+    cls = cls.where(cls.isin(class_q.index), "all").to_numpy()
     fallback = class_q.reindex(cls)[taus].to_numpy()
     missing = np.isnan(rel).any(axis=1)
     rel[missing] = fallback[missing]
@@ -319,7 +321,7 @@ def curves(lab: PolicyLab, families: dict[str, pd.DataFrame], taus=CURVE_TAUS) -
 
 
 def to_contract(q: pd.DataFrame, method: str, classes: pd.Series, store: str = STORE):
-    """The ``quantiles.csv`` columns that ``invopt`` reads."""
+    """The contract columns that the inventory library reads (see ``contract.py``)."""
     out = pd.DataFrame(
         {
             "item_id": q["item_id"],
@@ -402,7 +404,12 @@ def main() -> None:
     parser.add_argument("--out-dir", type=Path, default=OUT_DIR)
     parser.add_argument("--results", type=Path, default=Path("results"))
     parser.add_argument("--figures", type=Path, default=Path("docs/figures"))
-    parser.add_argument("--contract", type=Path, default=Path("forecasts/quantiles.csv"))
+    parser.add_argument(
+        "--contract",
+        type=Path,
+        default=None,
+        help="also write CA_1 quantiles here (contract.py owns the shared file)",
+    )
     args = parser.parse_args()
 
     df = pd.read_csv(args.data, parse_dates=["date"])
@@ -480,13 +487,15 @@ def main() -> None:
     summary.to_csv(args.results / "quantile_policy_summary.csv", index=False, float_format="%.4f")
     plot_quantiles(scores, tradeoff, base, args.figures / "quantiles.png")
 
-    # The contract: one method per file, chosen by pinball loss on stock-out-free windows
+    # The method for the contract: lowest pinball loss on stock-out-free windows.
+    # contract.py writes the shared file for all stores with that method.
     s = scores[(scores["rows"] == "uncensored") & (scores["demand_class"] == "all")]
     best = s.groupby("method")["pinball_scaled"].mean().idxmin()
-    args.contract.parent.mkdir(parents=True, exist_ok=True)
-    to_contract(quantile_sets[best], best, classes).to_csv(
-        args.contract, index=False, float_format="%.2f"
-    )
+    if args.contract is not None:
+        args.contract.parent.mkdir(parents=True, exist_ok=True)
+        to_contract(quantile_sets[best], best, classes).to_csv(
+            args.contract, index=False, float_format="%.2f"
+        )
     print(
         s.pivot_table(index="tau", columns="method", values=["coverage", "pinball_scaled"]).round(3)
     )

@@ -3,7 +3,7 @@
 Forecast daily demand for retail items, turn the forecasts into safety stock and a reorder plan,
 and show what that is worth against a simple current-practice policy.
 
-> Status: formulation under review. Data, models and analysis come next.
+> **Result:** on a year of held-out Walmart data, forecasting each item and sizing safety stock from its forecast error gives the same 97.4% availability with **27% less inventory** than a 17-days-of-supply rule. Alternatively, it lifts availability to 99.1% and cuts total cost by a third.
 
 ## 1. Business problem
 
@@ -143,13 +143,59 @@ Out of scope: multi-store or DC-level (multi-echelon) planning, which is repo 3;
 LightGBM is best in every demand class. Over the 10-day window that drives safety stock, its error is 17% lower than the moving average the current rule uses (31.1% vs 37.3%). Daily WAPE looks high because most items sell zero or one unit on a given day. The 10-day number is the one that matters for replenishment. TSB over-forecasts (+8.8% bias), which is the known cost of smoothing demand probability for slow items. The full table by class is in `results/forecast_accuracy.csv`.
 
 ## 4. Results
-_TBD._
+
+All policies are simulated day by day on the same hold-out year (2015-05-25 to 2016-05-22, 823 items) with the same Monday reviews, 3-day lead time, lost sales and costs. The first 28 days are warm-up and are not scored.
+
+![Fill rate vs inventory](docs/figures/tradeoff.png)
+
+**Inventory needed to match today's 97.4% fill rate:**
+
+| Policy | Average inventory | vs today |
+| --- | ---: | ---: |
+| Today's rule: 17 days of 28-day average sales | $46.0K | |
+| Same 28-day average, safety stock sized from forecast error | $38.0K | −17% |
+| LightGBM forecast, one service level for all items | $35.5K | −23% |
+| **LightGBM forecast, optimised service levels** | **$33.4K** | **−27%** |
+
+The same availability needs **$12.6K (27%) less stock**. The steps show where the saving comes from:
+
+1. **Sizing safety stock from forecast error ($8.0K).** This is the biggest win, even with the same simple forecast. Today's rule gives every item one week of buffer. Steady sellers do not need it, and erratic items need more.
+2. **A better forecast ($2.5K).** Lower error means a smaller σ, which means less safety stock.
+3. **Optimised service levels ($2.1K).** Cheap items get very high service and expensive items less, for the same overall fill rate.
+
+**Headline policies:**
+
+| Policy | Fill rate | Avg inventory | Total cost |
+| --- | ---: | ---: | ---: |
+| Today's rule | 97.4% | $46.0K | $23.9K |
+| LightGBM + optimised levels (target 98%) | 97.5% | $34.0K | $23.3K |
+| LightGBM + 95% service level for all | 97.9% | $38.3K | $18.7K |
+| **Lowest total cost: LightGBM + 99.5% for all** | **99.1%** | $51.6K | **$15.9K (−34%)** |
+
+There are two ways to use the gain. Finance can take the same service with a quarter less stock. Or, because a lost sale (30% margin) costs far more than holding a unit for a week, the store can spend about 12% more on stock to lift the fill rate from 97.4% to 99.1% and cut total cost by a third. Which one is right depends on the store's real margins and cash constraints. The model makes that trade-off explicit instead of hiding it in a rule of thumb.
+
+![Forecast accuracy](docs/figures/forecast_accuracy.png)
 
 ## 5. Sensitivity and scenario analysis
-_TBD._
+
+**Cost assumptions.** Unit cost (60/70/80% of price) and holding rate (15/25/35% a year) were varied. Under all nine combinations, the cheapest LightGBM policy beats today's rule on total cost by **20% to 35%** (`results/cost_sensitivity.csv`). The saving shrinks when margins are thin and holding is expensive, as it should. In every case the cheapest setting is the highest service target tested, so the conclusion "today's buffer is too thin for slow, erratic items and too fat for steady ones" holds across the range.
+
+**Formula vs reality.** The safety-stock maths assumes unmet demand is backordered. Under lost sales the achieved fill rate differs from the target:
+
+| Target fill rate | 95.0% | 97.0% | 98.0% | 99.0% | 99.5% |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Achieved in simulation | 95.8% | 96.9% | 97.5% | 98.2% | 98.6% |
+
+Above about 97%, the formula is optimistic by up to a point. That is why every number above comes from simulation rather than the formula, and why a planner should calibrate the target, for example by asking for 98.5% to get 98%.
 
 ## 6. Limitations and next steps
-_TBD._
+
+- **Costs are assumed.** M5 has prices but no costs or lead times. With real margins, per-item lost-sale costs would let the newsvendor ratio set service levels directly.
+- **Lost sales are only partly observed.** M5 records sales, not demand, so the "actuals" already contain Walmart's own stockouts, and true demand is slightly higher.
+- **One store, one department, no pack sizes or shelf limits.** Case-pack rounding and shelf capacity would add integer constraints, which turns this into a MILP.
+- **Normal approximation.** σ is from 26 windows per item. For very slow items an empirical or negative-binomial error distribution would size buffers better.
+- **The optimisation's gain over one blanket level is modest here ($2.1K).** Most of the value comes from using forecast error at all. That is a useful finding in itself.
+- **Next:** a multi-echelon version (store and DC together) is repo 3 of this portfolio.
 
 ## 7. How to run
 
@@ -160,7 +206,7 @@ python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\act
 pip install -e ".[dev]"
 python -m demand_replenishment.data        # download M5 (~50 MB) and build the slice
 python -m demand_replenishment.pipeline    # all forecasts, ~30 min (AutoETS is the slow part)
-python -m demand_replenishment.analysis    # accuracy tables in results/
+python -m demand_replenishment.analysis    # tables in results/, charts in docs/figures/ (~1 min)
 ```
 
 `pytest` runs the tests on small hand-made data, with no download needed.

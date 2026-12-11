@@ -70,17 +70,17 @@ A blanket "95% for every item" target is easy to say, but it is not what the bus
 ```math
 \begin{aligned}
 \min_{z_i}\quad & \sum_{i \in I} v_i\, \sigma_i\, z_i && \text{(safety stock value)} \\
-\text{s.t.}\quad & \sum_{i \in I} n\, \sigma_i\, G(z_i) \;\le\; (1-\beta) \sum_{i \in I} \sum_{t} \hat{D}_{it} && \text{(overall fill rate} \ge \beta) \\
+\text{s.t.}\quad & \sum_{i \in I} \sigma_i\, G(z_i) \;\le\; (1-\beta) \sum_{i \in I} \mu_i R && \text{(overall fill rate} \ge \beta) \\
 & 0 \le z_i \le z_{\max}
 \end{aligned}
 ```
 
-$G(z) = \varphi(z) - z\,(1-\Phi(z))$ is the standard normal loss function, so $\sigma_i G(z_i)$ is the expected number of units item $i$ is short per cycle, and $n$ is the number of review cycles. $\beta$ is the fill-rate target, e.g. 98%, and $z_{\max} = 3$.
+$G(z) = \varphi(z) - z\,(1-\Phi(z))$ is the standard normal loss function, so $\sigma_i G(z_i)$ is the expected number of units item $i$ is short per review cycle, and $\mu_i R$ is its expected demand per cycle ($\mu_i$ is average daily demand in the backtest). $\beta$ is the fill-rate target, e.g. 98%, and $z_{\max} = 3$.
 
 The objective is linear and $G$ is convex, so the problem is convex. Setting the derivative of the Lagrangian to zero gives a clean rule:
 
 ```math
-1 - \Phi(z_i^{*}) = \frac{v_i}{n\,\lambda}
+1 - \Phi(z_i^{*}) = \frac{v_i}{\lambda}
 ```
 
 Each item's stockout probability is proportional to its unit cost. Cheap items get very high service, and expensive items carry less buffer. The single multiplier $\lambda$ is found by bisection until the fill-rate constraint is met. This is solved in closed form per item, so no MILP solver is needed. Three policies are compared: the weeks-of-supply baseline, forecast-based safety stock at a blanket 95% cycle service level, and forecast-based safety stock with optimised $z_i^{*}$.

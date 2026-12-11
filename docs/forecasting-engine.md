@@ -96,6 +96,8 @@ They are judged by **pinball loss** and **coverage** (does $q_{0.95}$ cover 95% 
 
 `invopt` reads only this file, so the two repos stay independent.
 
+**Done in M5:** see [quantiles.md](quantiles.md). Cleaned ES + error quantiles won on pinball loss and fills the file. It is the robust replenishment choice: +3% cost if recorded sales are the truth, and −13% to −56% vs v1 once stock-outs count as demand. CA_2–4 move to `invopt` M1.
+
 ## 3. Baselines
 
 Seasonal naive and MA28 remain the benchmarks for accuracy and FVA. The replenishment comparison keeps v1's current-practice rule (17 days of supply) and its $ and service results. v2 reruns it with the new forecasts, so the business impact is again in dollars and fill rate.

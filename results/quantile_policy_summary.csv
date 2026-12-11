@@ -1,0 +1,16 @@
+policy,inventory_at_95.0%_fill,inventory_at_97.4%_fill,min_total_cost,fill_at_min_cost,inventory_at_min_cost,demand_view
+LightGBM v2 + error quantiles,28549.5344,37370.3787,16703.0758,0.9891,50730.5641,Recorded sales (v1)
+Cleaned ES + error quantiles,30962.1512,38513.6131,16425.5061,0.9928,57787.8913,Recorded sales (v1)
+LightGBM quantile regression,29316.6153,38014.2865,16936.4513,0.9899,54914.3425,Recorded sales (v1)
+v1: LightGBM + normal safety stock,27551.0945,35704.1129,15999.0102,0.9888,48002.0306,Recorded sales (v1)
+Today's rule,,,23935.3903,0.9737,45996.3980,Recorded sales (v1)
+LightGBM v2 + error quantiles,30077.7500,39733.7353,19022.1175,0.9852,48447.7516,Short stock-outs filled (runs up to 28 days)
+Cleaned ES + error quantiles,29760.8068,37373.9125,16199.1329,0.9928,55817.7694,Short stock-outs filled (runs up to 28 days)
+LightGBM quantile regression,29714.8616,38646.2779,17360.0572,0.9884,52415.7434,Short stock-outs filled (runs up to 28 days)
+v1: LightGBM + normal safety stock,29211.0089,38162.3830,18557.2958,0.9842,45711.1355,Short stock-outs filled (runs up to 28 days)
+Today's rule,,,31376.8068,0.9611,43370.2058,Short stock-outs filled (runs up to 28 days)
+LightGBM v2 + error quantiles,35444.1766,,30615.8809,0.9629,40382.5367,All suspected stock-outs filled
+Cleaned ES + error quantiles,23617.0969,30471.3150,15104.7013,0.9935,49974.2146,All suspected stock-outs filled
+LightGBM quantile regression,38589.0054,,40360.7232,0.9613,43387.0114,All suspected stock-outs filled
+v1: LightGBM + normal safety stock,35661.5319,,34731.2616,0.9564,37817.9266,All suspected stock-outs filled
+Today's rule,,,122429.8652,0.8399,34658.4391,All suspected stock-outs filled

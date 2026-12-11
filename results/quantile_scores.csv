@@ -1,0 +1,181 @@
+rows,demand_class,tau,coverage,pinball_scaled,method
+all,all,0.5000,0.5699,0.1482,LightGBM v2 + error quantiles
+all,all,0.8000,0.8061,0.1228,LightGBM v2 + error quantiles
+all,all,0.9000,0.8846,0.0865,LightGBM v2 + error quantiles
+all,all,0.9500,0.9290,0.0575,LightGBM v2 + error quantiles
+all,all,0.9800,0.9580,0.0324,LightGBM v2 + error quantiles
+all,all,0.9900,0.9696,0.0213,LightGBM v2 + error quantiles
+all,erratic,0.5000,0.6382,0.1739,LightGBM v2 + error quantiles
+all,erratic,0.8000,0.8643,0.1471,LightGBM v2 + error quantiles
+all,erratic,0.9000,0.9162,0.1065,LightGBM v2 + error quantiles
+all,erratic,0.9500,0.9466,0.0727,LightGBM v2 + error quantiles
+all,erratic,0.9800,0.9700,0.0427,LightGBM v2 + error quantiles
+all,erratic,0.9900,0.9731,0.0292,LightGBM v2 + error quantiles
+all,intermittent,0.5000,0.5300,0.1577,LightGBM v2 + error quantiles
+all,intermittent,0.8000,0.7761,0.1319,LightGBM v2 + error quantiles
+all,intermittent,0.9000,0.8645,0.0910,LightGBM v2 + error quantiles
+all,intermittent,0.9500,0.9157,0.0587,LightGBM v2 + error quantiles
+all,intermittent,0.9800,0.9479,0.0320,LightGBM v2 + error quantiles
+all,intermittent,0.9900,0.9636,0.0204,LightGBM v2 + error quantiles
+all,lumpy,0.5000,0.6084,0.1992,LightGBM v2 + error quantiles
+all,lumpy,0.8000,0.8319,0.1713,LightGBM v2 + error quantiles
+all,lumpy,0.9000,0.9002,0.1238,LightGBM v2 + error quantiles
+all,lumpy,0.9500,0.9380,0.0848,LightGBM v2 + error quantiles
+all,lumpy,0.9800,0.9677,0.0494,LightGBM v2 + error quantiles
+all,lumpy,0.9900,0.9765,0.0333,LightGBM v2 + error quantiles
+all,smooth,0.5000,0.6040,0.1085,LightGBM v2 + error quantiles
+all,smooth,0.8000,0.8354,0.0851,LightGBM v2 + error quantiles
+all,smooth,0.9000,0.9099,0.0591,LightGBM v2 + error quantiles
+all,smooth,0.9500,0.9491,0.0388,LightGBM v2 + error quantiles
+all,smooth,0.9800,0.9696,0.0213,LightGBM v2 + error quantiles
+all,smooth,0.9900,0.9764,0.0139,LightGBM v2 + error quantiles
+uncensored,all,0.5000,0.4511,0.1119,LightGBM v2 + error quantiles
+uncensored,all,0.8000,0.7545,0.0916,LightGBM v2 + error quantiles
+uncensored,all,0.9000,0.8560,0.0652,LightGBM v2 + error quantiles
+uncensored,all,0.9500,0.9125,0.0439,LightGBM v2 + error quantiles
+uncensored,all,0.9800,0.9487,0.0250,LightGBM v2 + error quantiles
+uncensored,all,0.9900,0.9630,0.0168,LightGBM v2 + error quantiles
+uncensored,erratic,0.5000,0.5368,0.1319,LightGBM v2 + error quantiles
+uncensored,erratic,0.8000,0.8262,0.1145,LightGBM v2 + error quantiles
+uncensored,erratic,0.9000,0.8934,0.0843,LightGBM v2 + error quantiles
+uncensored,erratic,0.9500,0.9328,0.0582,LightGBM v2 + error quantiles
+uncensored,erratic,0.9800,0.9635,0.0348,LightGBM v2 + error quantiles
+uncensored,erratic,0.9900,0.9670,0.0245,LightGBM v2 + error quantiles
+uncensored,intermittent,0.5000,0.4062,0.1224,LightGBM v2 + error quantiles
+uncensored,intermittent,0.8000,0.7191,0.0977,LightGBM v2 + error quantiles
+uncensored,intermittent,0.9000,0.8311,0.0677,LightGBM v2 + error quantiles
+uncensored,intermittent,0.9500,0.8956,0.0445,LightGBM v2 + error quantiles
+uncensored,intermittent,0.9800,0.9357,0.0248,LightGBM v2 + error quantiles
+uncensored,intermittent,0.9900,0.9547,0.0162,LightGBM v2 + error quantiles
+uncensored,lumpy,0.5000,0.4707,0.1431,LightGBM v2 + error quantiles
+uncensored,lumpy,0.8000,0.7748,0.1220,LightGBM v2 + error quantiles
+uncensored,lumpy,0.9000,0.8702,0.0895,LightGBM v2 + error quantiles
+uncensored,lumpy,0.9500,0.9209,0.0626,LightGBM v2 + error quantiles
+uncensored,lumpy,0.9800,0.9590,0.0374,LightGBM v2 + error quantiles
+uncensored,lumpy,0.9900,0.9710,0.0258,LightGBM v2 + error quantiles
+uncensored,smooth,0.5000,0.5203,0.0844,LightGBM v2 + error quantiles
+uncensored,smooth,0.8000,0.8018,0.0672,LightGBM v2 + error quantiles
+uncensored,smooth,0.9000,0.8938,0.0471,LightGBM v2 + error quantiles
+uncensored,smooth,0.9500,0.9419,0.0311,LightGBM v2 + error quantiles
+uncensored,smooth,0.9800,0.9664,0.0170,LightGBM v2 + error quantiles
+uncensored,smooth,0.9900,0.9743,0.0110,LightGBM v2 + error quantiles
+all,all,0.5000,0.6296,0.2316,Cleaned ES + error quantiles
+all,all,0.8000,0.8505,0.1511,Cleaned ES + error quantiles
+all,all,0.9000,0.9187,0.0976,Cleaned ES + error quantiles
+all,all,0.9500,0.9533,0.0608,Cleaned ES + error quantiles
+all,all,0.9800,0.9751,0.0314,Cleaned ES + error quantiles
+all,all,0.9900,0.9829,0.0190,Cleaned ES + error quantiles
+all,erratic,0.5000,0.6305,0.2727,Cleaned ES + error quantiles
+all,erratic,0.8000,0.8654,0.1727,Cleaned ES + error quantiles
+all,erratic,0.9000,0.9258,0.1113,Cleaned ES + error quantiles
+all,erratic,0.9500,0.9608,0.0694,Cleaned ES + error quantiles
+all,erratic,0.9800,0.9842,0.0369,Cleaned ES + error quantiles
+all,erratic,0.9900,0.9892,0.0225,Cleaned ES + error quantiles
+all,intermittent,0.5000,0.6278,0.2521,Cleaned ES + error quantiles
+all,intermittent,0.8000,0.8474,0.1683,Cleaned ES + error quantiles
+all,intermittent,0.9000,0.9173,0.1084,Cleaned ES + error quantiles
+all,intermittent,0.9500,0.9517,0.0665,Cleaned ES + error quantiles
+all,intermittent,0.9800,0.9731,0.0335,Cleaned ES + error quantiles
+all,intermittent,0.9900,0.9809,0.0198,Cleaned ES + error quantiles
+all,lumpy,0.5000,0.6536,0.3230,Cleaned ES + error quantiles
+all,lumpy,0.8000,0.8619,0.2122,Cleaned ES + error quantiles
+all,lumpy,0.9000,0.9244,0.1390,Cleaned ES + error quantiles
+all,lumpy,0.9500,0.9564,0.0886,Cleaned ES + error quantiles
+all,lumpy,0.9800,0.9779,0.0475,Cleaned ES + error quantiles
+all,lumpy,0.9900,0.9869,0.0298,Cleaned ES + error quantiles
+all,smooth,0.5000,0.5954,0.1593,Cleaned ES + error quantiles
+all,smooth,0.8000,0.8379,0.1017,Cleaned ES + error quantiles
+all,smooth,0.9000,0.9144,0.0650,Cleaned ES + error quantiles
+all,smooth,0.9500,0.9540,0.0400,Cleaned ES + error quantiles
+all,smooth,0.9800,0.9761,0.0201,Cleaned ES + error quantiles
+all,smooth,0.9900,0.9826,0.0119,Cleaned ES + error quantiles
+uncensored,all,0.5000,0.4925,0.1158,Cleaned ES + error quantiles
+uncensored,all,0.8000,0.7918,0.0893,Cleaned ES + error quantiles
+uncensored,all,0.9000,0.8857,0.0624,Cleaned ES + error quantiles
+uncensored,all,0.9500,0.9341,0.0411,Cleaned ES + error quantiles
+uncensored,all,0.9800,0.9648,0.0226,Cleaned ES + error quantiles
+uncensored,all,0.9900,0.9757,0.0143,Cleaned ES + error quantiles
+uncensored,erratic,0.5000,0.4986,0.1344,Cleaned ES + error quantiles
+uncensored,erratic,0.8000,0.8125,0.1025,Cleaned ES + error quantiles
+uncensored,erratic,0.9000,0.8957,0.0721,Cleaned ES + error quantiles
+uncensored,erratic,0.9500,0.9442,0.0477,Cleaned ES + error quantiles
+uncensored,erratic,0.9800,0.9778,0.0272,Cleaned ES + error quantiles
+uncensored,erratic,0.9900,0.9846,0.0174,Cleaned ES + error quantiles
+uncensored,intermittent,0.5000,0.4943,0.1219,Cleaned ES + error quantiles
+uncensored,intermittent,0.8000,0.7895,0.0953,Cleaned ES + error quantiles
+uncensored,intermittent,0.9000,0.8843,0.0663,Cleaned ES + error quantiles
+uncensored,intermittent,0.9500,0.9315,0.0430,Cleaned ES + error quantiles
+uncensored,intermittent,0.9800,0.9616,0.0229,Cleaned ES + error quantiles
+uncensored,intermittent,0.9900,0.9728,0.0142,Cleaned ES + error quantiles
+uncensored,lumpy,0.5000,0.4896,0.1490,Cleaned ES + error quantiles
+uncensored,lumpy,0.8000,0.7956,0.1181,Cleaned ES + error quantiles
+uncensored,lumpy,0.9000,0.8880,0.0847,Cleaned ES + error quantiles
+uncensored,lumpy,0.9500,0.9359,0.0579,Cleaned ES + error quantiles
+uncensored,lumpy,0.9800,0.9679,0.0339,Cleaned ES + error quantiles
+uncensored,lumpy,0.9900,0.9808,0.0224,Cleaned ES + error quantiles
+uncensored,smooth,0.5000,0.4881,0.0910,Cleaned ES + error quantiles
+uncensored,smooth,0.8000,0.7885,0.0680,Cleaned ES + error quantiles
+uncensored,smooth,0.9000,0.8868,0.0464,Cleaned ES + error quantiles
+uncensored,smooth,0.9500,0.9395,0.0300,Cleaned ES + error quantiles
+uncensored,smooth,0.9800,0.9680,0.0158,Cleaned ES + error quantiles
+uncensored,smooth,0.9900,0.9769,0.0098,Cleaned ES + error quantiles
+all,all,0.5000,0.5380,0.1426,LightGBM quantile regression
+all,all,0.8000,0.8020,0.1168,LightGBM quantile regression
+all,all,0.9000,0.8981,0.0824,LightGBM quantile regression
+all,all,0.9500,0.9416,0.0554,LightGBM quantile regression
+all,all,0.9800,0.9730,0.0312,LightGBM quantile regression
+all,all,0.9900,0.9843,0.0204,LightGBM quantile regression
+all,erratic,0.5000,0.5321,0.1608,LightGBM quantile regression
+all,erratic,0.8000,0.7989,0.1359,LightGBM quantile regression
+all,erratic,0.9000,0.8962,0.0993,LightGBM quantile regression
+all,erratic,0.9500,0.9339,0.0691,LightGBM quantile regression
+all,erratic,0.9800,0.9715,0.0395,LightGBM quantile regression
+all,erratic,0.9900,0.9839,0.0271,LightGBM quantile regression
+all,intermittent,0.5000,0.5368,0.1542,LightGBM quantile regression
+all,intermittent,0.8000,0.8046,0.1253,LightGBM quantile regression
+all,intermittent,0.9000,0.8998,0.0876,LightGBM quantile regression
+all,intermittent,0.9500,0.9415,0.0577,LightGBM quantile regression
+all,intermittent,0.9800,0.9718,0.0318,LightGBM quantile regression
+all,intermittent,0.9900,0.9833,0.0202,LightGBM quantile regression
+all,lumpy,0.5000,0.5497,0.1913,LightGBM quantile regression
+all,lumpy,0.8000,0.8106,0.1617,LightGBM quantile regression
+all,lumpy,0.9000,0.9022,0.1164,LightGBM quantile regression
+all,lumpy,0.9500,0.9465,0.0798,LightGBM quantile regression
+all,lumpy,0.9800,0.9759,0.0467,LightGBM quantile regression
+all,lumpy,0.9900,0.9866,0.0319,LightGBM quantile regression
+all,smooth,0.5000,0.5227,0.1045,LightGBM quantile regression
+all,smooth,0.8000,0.7782,0.0827,LightGBM quantile regression
+all,smooth,0.9000,0.8852,0.0568,LightGBM quantile regression
+all,smooth,0.9500,0.9359,0.0376,LightGBM quantile regression
+all,smooth,0.9800,0.9720,0.0208,LightGBM quantile regression
+all,smooth,0.9900,0.9835,0.0131,LightGBM quantile regression
+uncensored,all,0.5000,0.4170,0.1150,LightGBM quantile regression
+uncensored,all,0.8000,0.7519,0.0907,LightGBM quantile regression
+uncensored,all,0.9000,0.8748,0.0622,LightGBM quantile regression
+uncensored,all,0.9500,0.9296,0.0414,LightGBM quantile regression
+uncensored,all,0.9800,0.9684,0.0231,LightGBM quantile regression
+uncensored,all,0.9900,0.9818,0.0150,LightGBM quantile regression
+uncensored,erratic,0.5000,0.4120,0.1318,LightGBM quantile regression
+uncensored,erratic,0.8000,0.7476,0.1067,LightGBM quantile regression
+uncensored,erratic,0.9000,0.8758,0.0759,LightGBM quantile regression
+uncensored,erratic,0.9500,0.9208,0.0525,LightGBM quantile regression
+uncensored,erratic,0.9800,0.9630,0.0307,LightGBM quantile regression
+uncensored,erratic,0.9900,0.9795,0.0214,LightGBM quantile regression
+uncensored,intermittent,0.5000,0.4196,0.1245,LightGBM quantile regression
+uncensored,intermittent,0.8000,0.7582,0.0968,LightGBM quantile regression
+uncensored,intermittent,0.9000,0.8781,0.0657,LightGBM quantile regression
+uncensored,intermittent,0.9500,0.9302,0.0427,LightGBM quantile regression
+uncensored,intermittent,0.9800,0.9670,0.0232,LightGBM quantile regression
+uncensored,intermittent,0.9900,0.9801,0.0147,LightGBM quantile regression
+uncensored,lumpy,0.5000,0.4003,0.1510,LightGBM quantile regression
+uncensored,lumpy,0.8000,0.7505,0.1202,LightGBM quantile regression
+uncensored,lumpy,0.9000,0.8750,0.0838,LightGBM quantile regression
+uncensored,lumpy,0.9500,0.9343,0.0559,LightGBM quantile regression
+uncensored,lumpy,0.9800,0.9731,0.0315,LightGBM quantile regression
+uncensored,lumpy,0.9900,0.9863,0.0211,LightGBM quantile regression
+uncensored,smooth,0.5000,0.4300,0.0871,LightGBM quantile regression
+uncensored,smooth,0.8000,0.7340,0.0684,LightGBM quantile regression
+uncensored,smooth,0.9000,0.8627,0.0460,LightGBM quantile regression
+uncensored,smooth,0.9500,0.9238,0.0307,LightGBM quantile regression
+uncensored,smooth,0.9800,0.9674,0.0171,LightGBM quantile regression
+uncensored,smooth,0.9900,0.9811,0.0108,LightGBM quantile regression

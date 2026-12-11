@@ -1,0 +1,6 @@
+policy,holding_cost,lost_margin,total_cost,fill_rate,avg_inventory_value,orders_placed
+Today's rule: 17 days of 28-day average,10585.4724,13349.9179,23935.3903,0.9737,45996.398,28858
+28-day average + 95% service level,10162.065,8393.3266,18555.3917,0.9822,44156.592,30639
+LightGBM + 95% service level,8815.6582,9877.1874,18692.8457,0.979,38306.134,30600
+LightGBM + optimised levels (target 98.0%),7815.0787,15435.5757,23250.6545,0.9748,33958.3778,30578
+Lowest total cost: LightGBM + blanket service level (99.5%),11875.4225,3984.8095,15860.2321,0.9908,51601.5384,30661

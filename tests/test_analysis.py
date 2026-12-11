@@ -27,3 +27,18 @@ def test_accuracy_table_by_class() -> None:
     assert out.loc["lumpy", "wape_10day"] == pytest.approx(0.0)  # 4 vs 4 over the window
     assert out.loc["all", "bias"] == pytest.approx(0.0)
     assert out.loc["all", "items"] == 2
+
+
+def test_inventory_at_fill_interpolates() -> None:
+    from demand_replenishment.analysis import inventory_at_fill
+
+    curves = pd.DataFrame(
+        {
+            "policy": ["P", "P", "Q", "Q"],
+            "fill_rate": [0.96, 0.98, 0.97, 0.99],
+            "avg_inventory_value": [100.0, 200.0, 50.0, 70.0],
+        }
+    )
+    out = inventory_at_fill(curves, 0.97)
+    assert out["P"] == pytest.approx(150.0)
+    assert out["Q"] == pytest.approx(50.0)

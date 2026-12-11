@@ -56,7 +56,7 @@ Simple, double (Holt), damped trend and triple additive (season $m = 7$), for ex
 
 $$\hat d_{t+h} = a_t + \textstyle\sum_{k=1}^{h}\phi^k b_t,\quad a_t = \alpha d_t + (1-\alpha)(a_{t-1} + \phi b_{t-1}),\quad b_t = \beta(a_t - a_{t-1}) + (1-\beta)\phi b_{t-1}$$
 
-Parameters $(\alpha, \beta, \phi, \gamma)$ per item minimise in-sample one-step **MAE** (DSSCF ch. 6), using `scipy.optimize.minimize` with bounds and a coarse grid start. The model with the lowest validation MAE is picked per item. A test checks that each implementation matches statsforecast on simple series.
+Parameters $(\alpha, \beta, \phi, \gamma)$ per item minimise in-sample one-step **MAE** (DSSCF ch. 6) over a grid. The model with the lowest validation MAE is picked per item. A test checks the implementation against statsforecast. **Done in M2:** see [exponential-smoothing.md](exponential-smoothing.md) (a seasonal ES within 0.9 points of AutoETS, and the per-item pick loses to one model for all).
 
 ### 2.4 Machine learning, DSSCF ch. 14–23
 

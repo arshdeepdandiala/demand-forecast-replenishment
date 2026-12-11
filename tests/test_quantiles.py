@@ -60,6 +60,19 @@ def test_error_quantiles_scale_with_the_item_and_ignore_censored_windows():
     assert q.loc["new", 0.95] > q.loc["new", 0.5]
 
 
+def test_item_in_a_class_without_clean_windows_falls_back_to_the_pooled_quantiles():
+    rng = np.random.default_rng(1)
+    classes = pd.Series({"a": "smooth", "b": "smooth"})
+    item_q, class_q = error_quantiles(_windows(rng), classes)
+    ho = pd.DataFrame({"item_id": ["new"], "origin": 0, "forecast": [5.0]})
+    q = empirical_quantiles(ho, item_q, class_q, pd.Series({**classes, "new": "no demand"}))
+    taus = list(class_q.columns)
+    assert not q[taus].isna().any().any()
+    np.testing.assert_allclose(
+        q[taus].to_numpy()[0], np.maximum.accumulate(np.maximum(5 + class_q.loc["all"] * 5, 0))
+    )
+
+
 def test_run_lengths():
     mask = np.array([[True, True, False, True, False, True, True, True]])
     np.testing.assert_array_equal(run_lengths(mask), [[2, 2, 0, 1, 0, 3, 3, 3]])

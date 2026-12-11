@@ -124,11 +124,13 @@ def empirical_quantiles(
     windows: pd.DataFrame, item_q: pd.DataFrame, class_q: pd.DataFrame, classes: pd.Series
 ) -> pd.DataFrame:
     """q_tau = max(0, F + r_tau * scale). Items without backtest windows use their class
-    quantile and their own forecast as the scale."""
+    quantile (or the pooled one, if their class has no clean windows either) and their own
+    forecast as the scale."""
     taus = [t for t in class_q.columns]
     out = windows[["item_id", "origin", "forecast"]].copy()
     rel = item_q.reindex(out["item_id"])[taus].to_numpy()
-    cls = classes.reindex(out["item_id"]).fillna("all").to_numpy()
+    cls = classes.reindex(out["item_id"]).fillna("all")
+    cls = cls.where(cls.isin(class_q.index), "all").to_numpy()
     fallback = class_q.reindex(cls)[taus].to_numpy()
     missing = np.isnan(rel).any(axis=1)
     rel[missing] = fallback[missing]

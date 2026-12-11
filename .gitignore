@@ -12,3 +12,5 @@ build/
 data/processed/
 *.log
 .DS_Store
+data/raw/*
+!data/raw/.gitkeep

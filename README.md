@@ -107,7 +107,7 @@ Average inventory value $\sum_i v_i\,\overline{\mathit{OnHand}}_i$ is also repor
 | Croston / TSB | made for intermittent demand (many zero days) |
 | LightGBM, one global model | learns calendar, price and SNAP effects across all items |
 
-Items are classified as smooth, erratic, intermittent or lumpy with the Syntetos–Boylan scheme (ADI and CV²). Accuracy is reported per class with **WAPE**, **bias** and **MASE**, using a rolling-origin backtest (4 origins, 28-day horizon) on the training period.
+Items are classified as smooth, erratic, intermittent or lumpy with the Syntetos–Boylan scheme (ADI and CV²). Accuracy is reported per class with **WAPE**, **bias** and **MASE**, using a rolling-origin backtest on the training period: 26 weekly origins, each forecasting the next 10 days (the protection period $R+L$). The same windows give each item's $\sigma_i$.
 
 ### Baseline (current practice)
 
@@ -127,7 +127,20 @@ Weeks-of-supply rule: $S_{it} = (R + L)\,\bar{D}^{28}_{it} + 7\,\bar{D}^{28}_{it
 Out of scope: multi-store or DC-level (multi-echelon) planning, which is repo 3; pack sizes and MOQs; shelf-capacity limits; and promotion planning.
 
 ## 3. Approach and solver choice
-_TBD after the formulation is reviewed._
+
+**Forecasting.** The statistical models (moving average, seasonal naive, TSB, AutoETS) come from Nixtla's `statsforecast`, which fits all 823 series in parallel. Each one is refitted at every weekly origin on the last two years of data. LightGBM is one *global* model across all items, trained with a Tweedie loss, which suits many zero days with occasional large sales. It is a *direct* model: the forecast step $k = 1..10$ is a feature, and every other feature (moving averages, same-weekday average, share of zero days, days since the last sale, price relative to its 13-week average, SNAP days, events, weekday) is computed from data up to the origin. So there is no recursion and no look-ahead. A unit test checks this by changing all future demand and confirming the features do not move. LightGBM is trained on 52 weeks of origins whose targets end before the first origin it forecasts.
+
+**Backtest accuracy** (26 weekly origins, last half-year of training, 818 items):
+
+| Model | WAPE daily | WAPE over 10 days | Bias | Median MASE |
+| --- | ---: | ---: | ---: | ---: |
+| MA28 (current rule) | 71.0% | 37.3% | +6.1% | 0.78 |
+| Seasonal naive | 79.3% | 38.0% | +0.1% | 0.90 |
+| TSB | 69.4% | 35.2% | +8.8% | 0.78 |
+| AutoETS | 65.3% | 34.3% | +1.9% | 0.75 |
+| **LightGBM** | **62.9%** | **31.1%** | −2.7% | **0.74** |
+
+LightGBM is best in every demand class. Over the 10-day window that drives safety stock, its error is 17% lower than the moving average the current rule uses (31.1% vs 37.3%). Daily WAPE looks high because most items sell zero or one unit on a given day. The 10-day number is the one that matters for replenishment. TSB over-forecasts (+8.8% bias), which is the known cost of smoothing demand probability for slow items. The full table by class is in `results/forecast_accuracy.csv`.
 
 ## 4. Results
 _TBD._
@@ -145,5 +158,9 @@ git clone https://github.com/arshdeepdandiala/demand-forecast-replenishment
 cd demand-forecast-replenishment
 python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -e ".[dev]"
-pytest
+python -m demand_replenishment.data        # download M5 (~50 MB) and build the slice
+python -m demand_replenishment.pipeline    # all forecasts, ~30 min (AutoETS is the slow part)
+python -m demand_replenishment.analysis    # accuracy tables in results/
 ```
+
+`pytest` runs the tests on small hand-made data, with no download needed.

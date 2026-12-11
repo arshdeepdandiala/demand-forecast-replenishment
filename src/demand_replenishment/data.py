@@ -29,6 +29,7 @@ HOLDOUT_DAYS = 364
 
 RAW_DIR = Path("data/raw")
 PROCESSED_PATH = Path("data/processed/demand.csv.gz")
+CALENDAR_PATH = Path("data/processed/calendar.csv")
 
 # Cost assumptions (M5 has prices but no costs). Varied in the sensitivity analysis.
 COST_SHARE = 0.70  # unit cost as a share of the selling price
@@ -63,6 +64,14 @@ def _read_calendar(raw_dir: Path) -> pd.DataFrame:
     return cal.rename(columns={"event_name_1": "event", snap_col: "snap"})[
         ["d", "date", "wm_yr_wk", "weekday", "event", "snap"]
     ]
+
+
+def load_calendar(raw_dir: Path = RAW_DIR) -> pd.DataFrame:
+    """Daily calendar indexed by date with ``snap`` and ``event``.
+
+    It runs past the last sales day, so forecasts made near the end know upcoming events.
+    """
+    return _read_calendar(raw_dir).set_index("date")[["snap", "event"]]
 
 
 def _read_sales(raw_dir: Path, store: str, dept: str) -> pd.DataFrame:
@@ -165,6 +174,7 @@ def main() -> None:
     df = load_slice(args.raw_dir)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     df.to_csv(args.out, index=False)
+    load_calendar(args.raw_dir).to_csv(args.out.parent / CALENDAR_PATH.name)
     train, _ = split_holdout(df)
     classes = item_classes(train)
     start, end = df["date"].min(), df["date"].max()

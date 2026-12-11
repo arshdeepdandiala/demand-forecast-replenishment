@@ -75,6 +75,8 @@ One global LightGBM model (v1), plus these additions:
 - **Portfolio KPI:** errors weighted by item value (price × volume), DSSCF 27.1.
 - **FVA:** each pipeline step against the naive benchmarks, in percentage points of risk-horizon MAE. Raw sales → MA28 → cleaned → ES → LightGBM. A step that does not add value is reported as such.
 
+**Done in M4:** see [evaluation.md](evaluation.md). LightGBM adds 5.8 points over seasonal naive. Against sales, ES on cleaned history looks worst (+25% bias). On stock-out-free windows it is unbiased, while raw-sales LightGBM is 7% low.
+
 ### 2.6 Quantile forecasts: the contract with `invopt`
 
 For each item and origin, quantiles of risk-horizon demand $q_\tau = \hat F^{-1}_{D^H_{io}}(\tau)$, with $\tau \in \{0.50, 0.80, 0.90, 0.95, 0.98, 0.99\}$. Two methods are compared:

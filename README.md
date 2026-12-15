@@ -1,11 +1,17 @@
 # demand-forecast-replenishment
 
+[![CI](https://github.com/arshdeepdandiala/demand-forecast-replenishment/actions/workflows/ci.yml/badge.svg)](https://github.com/arshdeepdandiala/demand-forecast-replenishment/actions/workflows/ci.yml)
+![Python](https://img.shields.io/badge/python-3.11%2B-blue)
+![License](https://img.shields.io/badge/license-MIT-green)
+
 Forecast daily demand for retail items, turn the forecasts into safety stock and a reorder plan,
 and show what that is worth against a simple current-practice policy.
 
 > **Result (v2):** the forecasting engine cleans stock-outs out of the sales history before forecasting. On a year of held-out Walmart data, that is the only policy that stays cheap however much of the hidden demand is real. With short stock-outs counted as demand, it **halves total cost vs today's rule ($31.4K → $16.2K) and lifts the fill rate from 96.1% to 99.3%**. If recorded sales are the whole truth, it costs 3% more than the best v1 policy.
 >
-> **Result (v1):** forecasting each item and sizing safety stock from its forecast error gives the same 97.4% availability with **27% less inventory** than a 17-days-of-supply rule.
+> **Earlier result (v1, kept for reference):** forecasting each item and sizing safety stock from its forecast error gives the same 97.4% availability with **27% less inventory** than a 17-days-of-supply rule. The headline above is the current one.
+
+**Item counts.** The slice has 823 items. Four of them first go on sale during the held-out year, so they have no training history: the v2 engine works on the other 819. v1 sections use all 823, and the v1 backtest scores the 818 items every model could forecast.
 
 **v2 is the portfolio's forecasting engine.** It adds stock-out censoring, exponential smoothing written from scratch, an ML ablation, forecast value added and quantile forecasts. It writes [`forecasts/quantiles.csv.gz`](forecasts/quantiles.csv.gz), the file the [inventory-optimization](https://github.com/arshdeepdandiala/inventory-optimization) library reads. It covers stores CA_1 to CA_4 and their total. Plan: [docs/forecasting-engine.md](docs/forecasting-engine.md). v2 results are in [section 4.2](#42-v2-the-forecasting-engine). The v1 sections are unchanged.
 
@@ -134,7 +140,7 @@ Weeks-of-supply rule: $S_{it} = (R + L)\,\bar{D}^{28}_{it} + 7\,\bar{D}^{28}_{it
 
 ### Scope guard
 
-Out of scope: multi-store or DC-level (multi-echelon) planning, which is repo 3; pack sizes and MOQs; shelf-capacity limits; and promotion planning.
+Out of scope: multi-store or DC-level (multi-echelon) planning, which is in [inventory-optimization](https://github.com/arshdeepdandiala/inventory-optimization); pack sizes and MOQs; shelf-capacity limits; and promotion planning.
 
 ## 3. Approach and solver choice
 
@@ -255,3 +261,7 @@ python -m demand_replenishment.contract    # writes forecasts/quantiles.csv.gz (
 ```
 
 `pytest` runs the tests on small hand-made data, with no download needed.
+
+## Related projects
+
+Sister repos: [inventory-optimization](https://github.com/arshdeepdandiala/inventory-optimization), [supplier-allocation-milp](https://github.com/arshdeepdandiala/supplier-allocation-milp), [capacitated-lot-sizing](https://github.com/arshdeepdandiala/capacitated-lot-sizing). Portfolio and case studies: [arshdeepsingh.ca](https://arshdeepsingh.ca).

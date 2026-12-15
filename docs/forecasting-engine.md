@@ -2,6 +2,8 @@
 
 **Status:** plan for review. No code changes yet.
 
+> Plan written before the v2 build; kept as written. Repo numbers and the capstone mentioned here are from an earlier portfolio plan.
+
 This repo becomes **core repo 1** of the portfolio: the demand forecasting engine whose
 **risk-horizon quantile forecasts** feed the `inventory-optimization` library (core repo 2) and, through
 it, risk-aware sourcing and the planning app. The v1 replenishment study stays as the worked

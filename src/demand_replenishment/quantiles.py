@@ -128,7 +128,7 @@ def empirical_quantiles(
     forecast as the scale."""
     taus = [t for t in class_q.columns]
     out = windows[["item_id", "origin", "forecast"]].copy()
-    rel = item_q.reindex(out["item_id"])[taus].to_numpy()
+    rel = item_q.reindex(out["item_id"])[taus].to_numpy(copy=True)
     cls = classes.reindex(out["item_id"]).fillna("all")
     cls = cls.where(cls.isin(class_q.index), "all").to_numpy()
     fallback = class_q.reindex(cls)[taus].to_numpy()
@@ -267,7 +267,7 @@ def imputed_demand(demand: pd.DataFrame, max_run: int | None = None) -> pd.DataF
     rate = cleaned.T.rolling(RATE_WINDOW, min_periods=7).mean().shift(1).ffill().T
     censored = (cleaned.isna() & demand.notna()).to_numpy()
     if max_run is not None:
-        censored &= run_lengths(censored) <= max_run
+        censored = censored & (run_lengths(censored) <= max_run)
     return demand.where(~censored, rate)
 
 

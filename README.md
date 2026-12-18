@@ -256,8 +256,9 @@ python -m demand_replenishment.analysis    # v1 tables in results/, charts in do
 python -m demand_replenishment.cleaning && python -m demand_replenishment.smoothing
 python -m demand_replenishment.ml && python -m demand_replenishment.evaluation
 python -m demand_replenishment.quantiles   # quantile methods + replenishment rerun (~10 min)
-# the contract for all stores: data --store CA_2 (CA_3, CA_4, CA) --out data/processed/stores/<store>/demand.csv.gz first
-python -m demand_replenishment.contract    # writes forecasts/quantiles.csv.gz (~3 min a store)
+# the contract for all stores: build each store's slice first (~1 min each), then the quantiles (~3 min a store)
+for s in CA_1 CA_2 CA_3 CA_4 CA; do python -m demand_replenishment.data --store $s --out data/processed/stores/$s/demand.csv.gz; done
+python -m demand_replenishment.contract    # writes forecasts/quantiles.csv.gz
 ```
 
 `pytest` runs the tests on small hand-made data, with no download needed.
